@@ -5,19 +5,18 @@ Agent skills for design, motion, review, engineering and decision-making, plus [
 ## Install
 
 ```bash
-git clone https://github.com/mthdOS/sweep.git && cd sweep
-
-# link every skill into your agent's skills directory (skips existing)
-for d in skills/*/*/; do
-  t=~/.claude/skills/$(basename "$d")   # or ~/.codex/skills, ~/.agents/skills
-  [ -e "$t" ] || ln -s "$PWD/${d%/}" "$t"
-done
+curl -fsSL https://raw.githubusercontent.com/mthdOS/sweep/main/install.sh | sh
 ```
 
-One skill only:
+Installs all skills into `~/.claude/skills` (existing ones are skipped). Options go after `sh -s --`:
 
 ```bash
-ln -s "$PWD/skills/design/better-colors" ~/.claude/skills/better-colors
+... | sh -s -- better-typography oklch-skill        # specific skills
+... | sh -s -- --group design                      # a whole group
+... | sh -s -- --dir ~/.codex/skills               # another agent
+... | sh -s -- --dir .claude/skills better-motion  # one project, with checks
+... | sh -s -- --list                              # show what's available
+... | sh -s -- --force                             # overwrite existing
 ```
 
 Then invoke by name (`/better-colors`) or let the agent pick it from the description.
@@ -30,9 +29,8 @@ Then invoke by name (`/better-colors`) or let the agent pick it from the descrip
 # 1. install ratchet (once)
 curl -fsSL https://raw.githubusercontent.com/itsthecsguy/ratchet/main/scripts/install.sh | sh
 
-# 2. in your project: copy the skills you want (copy, not symlink: ratchet doesn't follow links)
-mkdir -p .claude/skills
-cp -R /path/to/sweep/skills/design/{better-typography,oklch-skill} /path/to/sweep/skills/motion/better-motion .claude/skills/
+# 2. in your project: install the skills you want (copies; ratchet doesn't follow symlinks)
+curl -fsSL https://raw.githubusercontent.com/mthdOS/sweep/main/install.sh | sh -s -- --dir .claude/skills better-typography better-motion oklch-skill
 
 # 3. run
 ratchet lint              # validate rules and fixtures
