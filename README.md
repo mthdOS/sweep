@@ -22,7 +22,7 @@ ln -s "$PWD/skills/design/better-colors" ~/.claude/skills/better-colors
 
 Then invoke by name (`/better-colors`) or let the agent pick it from the description.
 
-## Checks (lint your code with the skills)
+## Checks
 
 16 skills end with an `## Automated checks` section: 61 [ratchet](https://github.com/itsthecsguy/ratchet) rules that flag what the skill forbids, e.g. `transition: all`, `ease-in`, `text-align: justify`, hex colors where OKLCH is required, positive `tabindex`. Skills work the same without them; judgment guidance stays prose.
 
