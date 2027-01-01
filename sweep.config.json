@@ -1,14 +1,14 @@
 {
-  "$schema": "./schema/sweep.schema.json",
+  "$schema": "./src/config/schema.json",
   "version": "0.1.0",
   "packages": {
     ".": {
       "extends": ["ts"],
       "checks": {
-        "format": { "paths": ["src", "scripts", "tests/*.ts", "package.json", "tsconfig.json", "sweep.config.json"] },
+        "format": { "paths": ["src", "tests/*.ts", "package.json", "tsconfig.json", "sweep.config.json"] },
         "lint": {
           "args": ["--deny-warnings", "--ignore-pattern", "tests/fixtures"],
-          "paths": ["src", "scripts", "tests"]
+          "paths": ["src", "tests"]
         },
         "verify": "off"
       }

@@ -1,8 +1,9 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { detect } from "../detect.ts";
+import { dirname, isAbsolute, join, resolve } from "node:path";
+import manifest from "../../package.json";
+import { findUp, isInside } from "../files.ts";
 import { CHECKS, type CheckName } from "../finding.ts";
-import { VERSION } from "../version.ts";
+import { detect } from "./detect.ts";
 import {
   type AdapterName,
   type CheckConfig,
@@ -12,6 +13,7 @@ import {
   validate,
 } from "./schema.ts";
 
+export const VERSION: string = manifest.version;
 export const CONFIG_FILE = "sweep.config.json";
 
 /** A problem with how sweep was called or configured. It ends the run with status 2. */
@@ -95,22 +97,15 @@ const readConfig = (path: string): SweepConfig => {
 const checkPackages = (root: string, config: SweepConfig) => {
   for (const path of Object.keys(config.packages)) {
     const dir = resolve(root, path);
-    const fromRoot = relative(root, dir);
-    if (isAbsolute(path) || fromRoot === ".." || fromRoot.startsWith("../")) {
+    if (isAbsolute(path) || !isInside(dir, root)) {
       throw new ConfigError(`packages.${path} is outside ${root}`);
     }
     if (!existsSync(dir) || !statSync(dir).isDirectory()) throw new ConfigError(`packages.${path} is not a folder`);
   }
 };
 
-/** The closest config at or above `from`. */
-const findConfig = (from: string): string | undefined => {
-  for (let dir = from; ; dir = dirname(dir)) {
-    const path = join(dir, CONFIG_FILE);
-    if (existsSync(path)) return path;
-    if (dir === dirname(dir)) return undefined;
-  }
-};
+const findConfig = (from: string) =>
+  findUp(from, (dir) => (existsSync(join(dir, CONFIG_FILE)) ? join(dir, CONFIG_FILE) : undefined));
 
 /** Loads the config at `explicitPath`, else the closest one, else detects the packages under `cwd`. */
 export const loadProject = (cwd: string, explicitPath?: string): Project => {

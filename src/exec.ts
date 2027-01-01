@@ -8,13 +8,10 @@ export interface ExecResult {
   isTimedOut: boolean;
 }
 
-export interface ExecOptions {
+interface ExecOptions {
   cwd: string;
   timeoutMs: number;
-  env?: Record<string, string>;
 }
-
-export type Exec = (command: string, args: readonly string[], options: ExecOptions) => Promise<ExecResult>;
 
 const running = new Set<number>();
 
@@ -33,12 +30,12 @@ export const killAll = () => {
 };
 
 /** Runs a command to its end. Rejects only when it can't be started. */
-export const exec: Exec = (command, args, { cwd, timeoutMs, env }) =>
+export const exec = (command: string, args: readonly string[], { cwd, timeoutMs }: ExecOptions): Promise<ExecResult> =>
   new Promise((resolve, reject) => {
     const { FORCE_COLOR: _, ...inherited } = process.env;
     const child = spawn(command, args, {
       cwd,
-      env: { ...inherited, NO_COLOR: "1", CARGO_TERM_COLOR: "never", ...env },
+      env: { ...inherited, NO_COLOR: "1", CARGO_TERM_COLOR: "never" },
       stdio: ["ignore", "pipe", "pipe"],
       detached: true,
     });

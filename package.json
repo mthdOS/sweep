@@ -8,7 +8,7 @@
   "scripts": {
     "sweep": "bun src/cli.ts",
     "build": "bun build --compile --minify src/cli.ts --outfile dist/sweep",
-    "schema": "bun scripts/schema.ts",
+    "schema": "bun -e \"import { renderSchema } from './src/config/schema.ts'; await Bun.write('src/config/schema.json', renderSchema())\"",
     "test": "bun test tests",
     "typecheck": "tsc --noEmit"
   },

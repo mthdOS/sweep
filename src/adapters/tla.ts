@@ -2,11 +2,59 @@ import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { CheckSettings } from "../../config/load.ts";
-import { matchFiles } from "../../files.ts";
-import { type Finding, failed, passed, weakest } from "../../finding.ts";
-import { type Check, type CheckContext, localBin } from "../adapter.ts";
-import { type ModelRun, readRun } from "./output.ts";
+import type { CheckSettings } from "../config/load.ts";
+import type { ExecResult } from "../exec.ts";
+import { matchFiles } from "../files.ts";
+import { type Finding, failed, passed, tail, unverified, type Verdict, weakest } from "../finding.ts";
+import { type Adapter, type Check, type CheckContext, localBin } from "./adapter.ts";
+
+interface Message {
+  code: number;
+  severity: number;
+  text: string;
+}
+
+/** Reads the messages that TLC's -tool option puts between markers. */
+const parseMessages = (stdout: string): Message[] =>
+  [...stdout.matchAll(/@!@!@STARTMSG (\d+):(\d+) @!@!@\n([\s\S]*?)\n?@!@!@ENDMSG \1 @!@!@/g)].map(
+    ([, code, severity, text = ""]) => ({ code: Number(code), severity: Number(severity), text: text.trim() }),
+  );
+
+const STATS = 2199;
+const TRACE_STEP = 2217;
+const TRACE_HEADER = 2121;
+
+interface ModelRun {
+  verdict: Verdict;
+  states: number;
+  finding?: Finding;
+}
+
+/** TLC exits with 10 to 14 for a violation, and with another status when it couldn't check the model. */
+const isViolation = (code: number | null) => code !== null && code >= 10 && code <= 14;
+
+/** What one run of the checker shows, before asking whether the model checks anything. */
+const readRun = (file: string, result: ExecResult, timeoutMs: number): ModelRun => {
+  const messages = parseMessages(result.stdout);
+  const stats = messages.findLast(({ code }) => code === STATS)?.text ?? "";
+  const states = Number(/([\d,]+) distinct states? found/.exec(stats)?.[1]?.replaceAll(",", "") ?? 0);
+  const left = Number(/([\d,]+) states? left/.exec(stats)?.[1]?.replaceAll(",", "") ?? 0);
+  const stop = (verdict: Verdict, message: string, detail?: string): ModelRun => ({
+    verdict,
+    states,
+    finding: { file, message, severity: "error", detail },
+  });
+  if (result.isTimedOut) return stop("nothing", `was still running after ${timeoutMs / 1000}s`);
+  if (result.code === 0) {
+    if (states === 0) return stop("nothing", "has no states to check");
+    return { verdict: left > 0 ? "bounded" : "proved", states };
+  }
+  const errors = messages.filter(({ code, severity }) => severity === 1 && code !== TRACE_HEADER);
+  const steps = messages.filter(({ code }) => code === TRACE_STEP).map(({ text }) => text);
+  if (isViolation(result.code)) return stop("violated", errors[0]?.text ?? "is violated", steps.join("\n\n"));
+  const reason = [errors[0]?.text, messages.find(({ text }) => text.includes("tla-ts can't"))?.text];
+  return stop("nothing", "can't be checked", reason.filter(Boolean).join("\n") || tail(result));
+};
 
 const TIMEOUT_MS = 60_000;
 /** TLC options that look at only some of the states. */
@@ -42,7 +90,7 @@ const readConfig = async ({ dir, tool, runOther }: CheckContext, file: string) =
 };
 
 /** Turns "no error was found" into what that shows. */
-const judge = (file: string, run: ModelRun, config: string | undefined, args: readonly string[]): ModelRun => {
+const judgeModel = (file: string, run: ModelRun, config: string | undefined, args: readonly string[]): ModelRun => {
   if (run.verdict !== "proved" && run.verdict !== "bounded") return run;
   const nothing = (message: string): ModelRun => ({
     ...run,
@@ -65,7 +113,7 @@ const checkModel = async (context: CheckContext, file: string): Promise<ModelRun
       timeoutMs,
     );
     const run = readRun(file, result, timeoutMs);
-    return run.finding ? run : judge(file, run, await readConfig(context, file), args);
+    return run.finding ? run : judgeModel(file, run, await readConfig(context, file), args);
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
@@ -80,8 +128,7 @@ export const verifyModels = (defaults: readonly string[]): Check => {
     run: async (context) => {
       const models = find(context.dir, context.settings);
       if (models.length === 0) {
-        const message = `no model matches ${(context.settings.include ?? defaults).join(", ")}`;
-        return { ...failed([{ message, severity: "error" }]), verdict: "nothing" };
+        return unverified(`no model matches ${(context.settings.include ?? defaults).join(", ")}`);
       }
       const runs: ModelRun[] = [];
       for (const model of models) runs.push(await checkModel(context, model));
@@ -93,3 +140,6 @@ export const verifyModels = (defaults: readonly string[]): Check => {
     },
   };
 };
+
+/** TLA+ specs next to code in a language that has no checker of its own. */
+export const tla: Adapter = { verify: verifyModels(["**/*.tla"]) };

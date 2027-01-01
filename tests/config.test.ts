@@ -1,11 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { renderSchema } from "../scripts/schema.ts";
-import { selectPackages } from "../src/commands/select.ts";
+import { selectPackages } from "../src/commands/check.ts";
 import { ConfigError, loadProject } from "../src/config/load.ts";
-import { validate } from "../src/config/schema.ts";
-import { detect } from "../src/detect.ts";
+import { renderSchema, validate } from "../src/config/schema.ts";
+import { detect } from "../src/config/detect.ts";
 import { plan } from "../src/runner.ts";
 import { tempDir } from "./sandbox.ts";
 
@@ -56,8 +55,8 @@ describe("validate", () => {
   });
 
   test("the published schema is up to date", () => {
-    const path = join(import.meta.dir, "../schema/sweep.schema.json");
-    expect(readFileSync(path, "utf8")).toBe(renderSchema());
+    const path = join(import.meta.dir, "../src/config/schema.json");
+    expect(JSON.parse(readFileSync(path, "utf8"))).toEqual(JSON.parse(renderSchema()));
   });
 });
 

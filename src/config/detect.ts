@@ -1,9 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { AdapterName, PackageConfig } from "./config/schema.ts";
-import { listFiles } from "./files.ts";
-
-const isInside = (path: string, parent: string) => parent === "." || path.startsWith(`${parent}/`);
+import type { AdapterName, PackageConfig } from "./schema.ts";
+import { isInside, listFiles } from "../files.ts";
 
 /** Drops the folders that a workspace above them already checks. */
 const withoutMembers = (dirs: string[], isWorkspace: (dir: string) => boolean) => {

@@ -1,5 +1,5 @@
 import { afterAll } from "bun:test";
-import { cpSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadProject } from "../src/config/load.ts";
@@ -20,13 +20,14 @@ export const tempDir = (): string => {
 };
 
 /**
- * Copies a fixture out of this repo. A link to this repo's node_modules goes in the folder above it, where the
+ * Copies a fixture out of this repo, or makes an empty package. A link to this repo's node_modules goes in the folder above it, where the
  * fixture finds its tools, because Blood refuses a package that holds a link.
  */
-export const sandbox = (fixture: string): string => {
+export const sandbox = (fixture?: string): string => {
   const parent = tempDir();
   const dir = join(parent, "package");
-  cpSync(join(import.meta.dir, "fixtures", fixture), dir, { recursive: true });
+  if (fixture === undefined) mkdirSync(dir);
+  else cpSync(join(import.meta.dir, "fixtures", fixture), dir, { recursive: true });
   symlinkSync(join(import.meta.dir, "../node_modules"), join(parent, "node_modules"));
   return dir;
 };

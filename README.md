@@ -47,7 +47,7 @@ Sweep doesn't install tools. TypeScript tools come from the repo's `node_modules
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/mthdOS/sweep/main/schema/sweep.schema.json",
+  "$schema": "https://raw.githubusercontent.com/mthdOS/sweep/main/src/config/schema.json",
   "version": "0.1.0",
   "setup": ["bun run codegen"],
   "checks": { "lint": "warn" },
@@ -104,7 +104,9 @@ Without a `verify` setting, sweep verifies the packages that have models. With o
 
 ## Develop
 
-`bun run sweep check` checks this repo with itself. Each language is a folder in `src/adapters`, and the shape of one is in [`adapter.ts`](src/adapters/adapter.ts). After changing `src/config/schema.ts`, run `bun run schema`.
+`bun run sweep check` checks this repo with itself. Each language is a file in `src/adapters`, and the shape of one is in [`adapter.ts`](src/adapters/adapter.ts). After changing `src/config/schema.ts`, run `bun run schema`.
+
+Keep the tree thin. Code stays in the file that uses it until a second file needs it, related files share a folder rather than a name prefix, and a folder needs more than one file. Check this after each large change.
 
 # Agent skills
 

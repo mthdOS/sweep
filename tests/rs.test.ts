@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { parseClippy } from "../src/adapters/rs/clippy.ts";
+import { parseClippy } from "../src/adapters/rs.ts";
 import { hasTool, runChecks, sandbox } from "./sandbox.ts";
 
 test.skipIf(!hasTool("cargo"))(

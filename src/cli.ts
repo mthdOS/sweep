@@ -1,12 +1,12 @@
 #!/usr/bin/env bun
 import { parseArgs } from "node:util";
-import { check, fix, REPORTERS, type RunOptions } from "./commands/check.ts";
+import { check, fix, type RunOptions } from "./commands/check.ts";
 import { doctor } from "./commands/doctor.ts";
 import { init } from "./commands/init.ts";
-import { ConfigError } from "./config/load.ts";
+import { ConfigError, VERSION } from "./config/load.ts";
 import { killAll } from "./exec.ts";
 import { CHECKS, type CheckName } from "./finding.ts";
-import { VERSION } from "./version.ts";
+import { REPORTERS } from "./report.ts";
 
 const HELP = `sweep ${VERSION}
 

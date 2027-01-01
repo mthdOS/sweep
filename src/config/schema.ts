@@ -1,6 +1,6 @@
 import { CHECKS, type CheckName } from "../finding.ts";
 
-export const ADAPTERS = ["ts", "rs", "blood", "tla"] as const;
+const ADAPTERS = ["ts", "rs", "blood", "tla"] as const;
 export type AdapterName = (typeof ADAPTERS)[number];
 
 export type Level = "off" | "warn" | "error";
@@ -80,7 +80,7 @@ const checks: Schema = {
   properties: Object.fromEntries(CHECKS.map((name) => [name, check])),
 };
 
-export const configSchema: Schema = {
+const configSchema: Schema = {
   type: "object",
   additionalProperties: false,
   required: ["packages"],
@@ -140,4 +140,10 @@ export const validate = (value: unknown, schema: Schema = configSchema, at = "co
     return property ? validate(item, property, `${at}.${key}`) : [`${at}.${key} is not a known setting`];
   });
   return [...missing, ...wrong];
+};
+
+/** The schema that editors read, which `bun run schema` writes to schema.json. */
+export const renderSchema = (): string => {
+  const head = { $schema: "http://json-schema.org/draft-07/schema#", title: "sweep config" };
+  return `${JSON.stringify({ ...head, ...configSchema }, null, 2)}\n`;
 };

@@ -1,15 +1,21 @@
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
-import type { Check } from "./adapters/adapter.ts";
-import { adapters } from "./adapters/registry.ts";
+import type { Adapter, Check, CheckContext } from "./adapters/adapter.ts";
+import { blood } from "./adapters/blood.ts";
+import { rs } from "./adapters/rs.ts";
+import { tla } from "./adapters/tla.ts";
+import { ts } from "./adapters/ts.ts";
 import { type CheckSettings, ConfigError, type Package, type Project } from "./config/load.ts";
-import { type Exec, exec } from "./exec.ts";
+import type { AdapterName } from "./config/schema.ts";
+import { exec } from "./exec.ts";
 import { broken, CHECKS, type CheckName, failed, type Outcome, passed, skipped, tail } from "./finding.ts";
+
+const adapters: Record<AdapterName, Adapter> = { ts, rs, blood, tla };
 
 const TIMEOUT_MS = 10 * 60_000;
 
 /** One check of one package with one tool. */
-export interface Task {
+interface Task {
   package: Package;
   check: CheckName;
   settings: CheckSettings;
@@ -45,64 +51,55 @@ const planCheck = (pkg: Package, check: CheckName): Task[] => {
 export const plan = (project: Project, only: readonly CheckName[] = CHECKS): Task[] =>
   project.packages.flatMap((pkg) => CHECKS.filter((check) => only.includes(check)).flatMap((c) => planCheck(pkg, c)));
 
+const runShell = (command: string, cwd: string, timeoutMs = TIMEOUT_MS) =>
+  exec("sh", ["-c", command], { cwd, timeoutMs });
+
+const afterTimeout = (ms: number) => broken(`was still running after ${ms / 1000}s`);
+
 /** Runs the repo's own command, whose exit status is all that is known about it. */
-const runCommand = async ({ package: { dir }, settings, check }: Task, run: Exec): Promise<Outcome> => {
-  const timeoutMs = settings.timeoutMs ?? TIMEOUT_MS;
-  const result = await run("sh", ["-c", settings.run ?? ""], { cwd: dir, timeoutMs });
-  if (result.isTimedOut) return broken(`was still running after ${timeoutMs / 1000}s`);
+const runCommand = async (command: string, { package: { dir }, settings, check }: Task): Promise<Outcome> => {
+  const result = await runShell(command, dir, settings.timeoutMs);
+  if (result.isTimedOut) return afterTimeout(settings.timeoutMs ?? TIMEOUT_MS);
   // The shell exits with 126 or 127 when it can't run the command.
   if (result.code === 126 || result.code === 127) return broken(tail(result));
   if (result.code === 0) return passed(check === "verify" ? "the command doesn't say what it verified" : undefined);
   return failed([{ message: "the command failed", severity: "error", detail: tail(result, 40) }]);
 };
 
-const contextFor = ({ package: { dir }, settings }: Task, tool: string, run: Exec) => {
+/** Finds the check's tool and hands it to `use`, whose outcome doesn't count when the tool ran out of time. */
+const withTool = async (
+  { package: { dir }, settings }: Task,
+  { tool: { name, install, find } }: Check,
+  use: (context: CheckContext) => Promise<Outcome>,
+): Promise<Outcome> => {
+  const tool = find(dir);
+  if (tool === undefined) return broken(`${name} is not installed: ${install}`);
   const timeoutMs = settings.timeoutMs ?? TIMEOUT_MS;
   let timedOutAfter: number | undefined;
-  return {
-    wasTimedOut: () => timedOutAfter,
-    context: {
-      dir,
-      tool,
-      settings,
-      run: async (args: readonly string[], limit = timeoutMs) => {
-        const result = await run(tool, args, { cwd: dir, timeoutMs: limit });
-        if (result.isTimedOut) timedOutAfter = limit;
-        return result;
-      },
-      runOther: (command: string, args: readonly string[]) => run(command, args, { cwd: dir, timeoutMs }),
+  const outcome = await use({
+    dir,
+    tool,
+    settings,
+    run: async (args, limit = timeoutMs) => {
+      const result = await exec(tool, args, { cwd: dir, timeoutMs: limit });
+      if (result.isTimedOut) timedOutAfter = limit;
+      return result;
     },
-  };
-};
-
-const runAdapter = async (task: Task, check: Check, run: Exec): Promise<Outcome> => {
-  const tool = check.tool.find(task.package.dir);
-  if (tool === undefined) return broken(`${check.tool.name} is not installed: ${check.tool.install}`);
-  const { context, wasTimedOut } = contextFor(task, tool, run);
-  const outcome = await check.run(context);
-  const limit = wasTimedOut();
+    runOther: (command, args) => exec(command, args, { cwd: dir, timeoutMs }),
+  });
   // A model that runs out of time has a finding of its own, and other tools leave partial output.
-  if (limit !== undefined && outcome.verdict === undefined) return broken(`was still running after ${limit / 1000}s`);
-  return outcome;
+  return timedOutAfter !== undefined && outcome.verdict === undefined ? afterTimeout(timedOutAfter) : outcome;
 };
 
-const fromRoot = (pkg: Package, outcome: Outcome): Outcome => ({
-  ...outcome,
-  findings: outcome.findings.map((finding) =>
-    finding.file === undefined ? finding : { ...finding, file: join(pkg.path, finding.file) },
-  ),
-});
-
-export const runTask = async (task: Task, run: Exec = exec): Promise<Result> => {
+/** Does the work of a task, and adds what the task says about it. */
+const perform = async (task: Task, work: () => Promise<Outcome>): Promise<Result> => {
   const start = performance.now();
-  let outcome: Outcome;
-  try {
-    outcome = task.adapterCheck ? await runAdapter(task, task.adapterCheck, run) : await runCommand(task, run);
-  } catch (error) {
-    outcome = broken(`${task.toolName} couldn't run: ${(error as Error).message}`);
-  }
+  const outcome = await work().catch((error: Error) => broken(`${task.toolName} couldn't run: ${error.message}`));
   return {
-    ...fromRoot(task.package, outcome),
+    ...outcome,
+    findings: outcome.findings.map((finding) =>
+      finding.file === undefined ? finding : { ...finding, file: join(task.package.path, finding.file) },
+    ),
     package: task.package.path,
     check: task.check,
     tool: task.toolName,
@@ -110,6 +107,26 @@ export const runTask = async (task: Task, run: Exec = exec): Promise<Result> => 
     durationMs: Math.round(performance.now() - start),
   };
 };
+
+const runTask = (task: Task): Promise<Result> =>
+  perform(task, async () => {
+    const { adapterCheck: check, settings } = task;
+    return check ? withTool(task, check, check.run) : runCommand(settings.run ?? "", task);
+  });
+
+/** Fixes what the tool can fix. Run one at a time, because two tools may edit the same file. */
+export const fixTask = (task: Task): Promise<Result> =>
+  perform(task, async () => {
+    const { adapterCheck: check, settings } = task;
+    if (!check) return settings.fix === undefined ? skipped("has no `fix` command") : runCommand(settings.fix, task);
+    const { fix } = check;
+    if (!fix) return skipped("nothing to fix");
+    return withTool(task, check, async (context) => {
+      const result = await fix(context);
+      if (result.code === 0) return passed();
+      return failed([{ message: "some problems are left", severity: "error", detail: tail(result) }]);
+    });
+  });
 
 const eachInParallel = async <T>(items: readonly T[], limit: number, visit: (item: T) => Promise<void>) => {
   const queue = items.values();
@@ -143,38 +160,9 @@ export const runTasks = async (tasks: readonly Task[], jobs = availableParalleli
 /** Runs the config's setup commands in order, and throws at the first that fails. */
 export const runSetup = async ({ root, setup }: Project) => {
   for (const command of setup) {
-    const result = await exec("sh", ["-c", command], { cwd: root, timeoutMs: TIMEOUT_MS });
+    const result = await runShell(command, root);
     if (result.code !== 0) throw new ConfigError(`setup failed: ${command}\n${tail(result, 40)}`);
   }
-};
-
-/** Fixes what the tools can fix. Runs one at a time, because two tools may edit the same file. */
-export const fixTask = async (task: Task): Promise<Result> => {
-  const { adapterCheck, package: pkg, settings } = task;
-  const start = performance.now();
-  const attempt = async (): Promise<Outcome> => {
-    let result: Awaited<ReturnType<Exec>>;
-    if (adapterCheck) {
-      if (!adapterCheck.fix) return skipped("nothing to fix");
-      const tool = adapterCheck.tool.find(pkg.dir);
-      if (tool === undefined) return broken(`${adapterCheck.tool.name} is not installed: ${adapterCheck.tool.install}`);
-      result = await adapterCheck.fix(contextFor(task, tool, exec).context);
-    } else {
-      if (settings.fix === undefined) return skipped("has no `fix` command");
-      result = await exec("sh", ["-c", settings.fix], { cwd: pkg.dir, timeoutMs: settings.timeoutMs ?? TIMEOUT_MS });
-    }
-    if (result.code === 0) return passed();
-    return failed([{ message: "some problems are left", severity: "error", detail: tail(result) }]);
-  };
-  const outcome = await attempt().catch((error: Error) => broken(`${task.toolName} couldn't run: ${error.message}`));
-  return {
-    ...outcome,
-    package: pkg.path,
-    check: task.check,
-    tool: task.toolName,
-    level: settings.level === "warn" ? "warn" : "error",
-    durationMs: Math.round(performance.now() - start),
-  };
 };
 
 /**

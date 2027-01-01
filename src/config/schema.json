@@ -3,9 +3,7 @@
   "title": "sweep config",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "packages"
-  ],
+  "required": ["packages"],
   "properties": {
     "$schema": {
       "type": "string"
@@ -30,11 +28,7 @@
         "format": {
           "anyOf": [
             {
-              "enum": [
-                "off",
-                "warn",
-                "error"
-              ],
+              "enum": ["off", "warn", "error"],
               "description": "error fails the run, warn only reports, off skips the check."
             },
             {
@@ -42,11 +36,7 @@
               "additionalProperties": false,
               "properties": {
                 "level": {
-                  "enum": [
-                    "off",
-                    "warn",
-                    "error"
-                  ],
+                  "enum": ["off", "warn", "error"],
                   "description": "error fails the run, warn only reports, off skips the check."
                 },
                 "args": {
@@ -95,11 +85,7 @@
         "lint": {
           "anyOf": [
             {
-              "enum": [
-                "off",
-                "warn",
-                "error"
-              ],
+              "enum": ["off", "warn", "error"],
               "description": "error fails the run, warn only reports, off skips the check."
             },
             {
@@ -107,11 +93,7 @@
               "additionalProperties": false,
               "properties": {
                 "level": {
-                  "enum": [
-                    "off",
-                    "warn",
-                    "error"
-                  ],
+                  "enum": ["off", "warn", "error"],
                   "description": "error fails the run, warn only reports, off skips the check."
                 },
                 "args": {
@@ -160,11 +142,7 @@
         "types": {
           "anyOf": [
             {
-              "enum": [
-                "off",
-                "warn",
-                "error"
-              ],
+              "enum": ["off", "warn", "error"],
               "description": "error fails the run, warn only reports, off skips the check."
             },
             {
@@ -172,11 +150,7 @@
               "additionalProperties": false,
               "properties": {
                 "level": {
-                  "enum": [
-                    "off",
-                    "warn",
-                    "error"
-                  ],
+                  "enum": ["off", "warn", "error"],
                   "description": "error fails the run, warn only reports, off skips the check."
                 },
                 "args": {
@@ -225,11 +199,7 @@
         "test": {
           "anyOf": [
             {
-              "enum": [
-                "off",
-                "warn",
-                "error"
-              ],
+              "enum": ["off", "warn", "error"],
               "description": "error fails the run, warn only reports, off skips the check."
             },
             {
@@ -237,11 +207,7 @@
               "additionalProperties": false,
               "properties": {
                 "level": {
-                  "enum": [
-                    "off",
-                    "warn",
-                    "error"
-                  ],
+                  "enum": ["off", "warn", "error"],
                   "description": "error fails the run, warn only reports, off skips the check."
                 },
                 "args": {
@@ -290,11 +256,7 @@
         "verify": {
           "anyOf": [
             {
-              "enum": [
-                "off",
-                "warn",
-                "error"
-              ],
+              "enum": ["off", "warn", "error"],
               "description": "error fails the run, warn only reports, off skips the check."
             },
             {
@@ -302,11 +264,7 @@
               "additionalProperties": false,
               "properties": {
                 "level": {
-                  "enum": [
-                    "off",
-                    "warn",
-                    "error"
-                  ],
+                  "enum": ["off", "warn", "error"],
                   "description": "error fails the run, warn only reports, off skips the check."
                 },
                 "args": {
@@ -365,12 +323,7 @@
           "extends": {
             "type": "array",
             "items": {
-              "enum": [
-                "ts",
-                "rs",
-                "blood",
-                "tla"
-              ]
+              "enum": ["ts", "rs", "blood", "tla"]
             },
             "description": "The languages in this folder, which decide the checks it gets."
           },
@@ -381,11 +334,7 @@
               "format": {
                 "anyOf": [
                   {
-                    "enum": [
-                      "off",
-                      "warn",
-                      "error"
-                    ],
+                    "enum": ["off", "warn", "error"],
                     "description": "error fails the run, warn only reports, off skips the check."
                   },
                   {
@@ -393,11 +342,7 @@
                     "additionalProperties": false,
                     "properties": {
                       "level": {
-                        "enum": [
-                          "off",
-                          "warn",
-                          "error"
-                        ],
+                        "enum": ["off", "warn", "error"],
                         "description": "error fails the run, warn only reports, off skips the check."
                       },
                       "args": {
@@ -446,11 +391,7 @@
               "lint": {
                 "anyOf": [
                   {
-                    "enum": [
-                      "off",
-                      "warn",
-                      "error"
-                    ],
+                    "enum": ["off", "warn", "error"],
                     "description": "error fails the run, warn only reports, off skips the check."
                   },
                   {
@@ -458,11 +399,7 @@
                     "additionalProperties": false,
                     "properties": {
                       "level": {
-                        "enum": [
-                          "off",
-                          "warn",
-                          "error"
-                        ],
+                        "enum": ["off", "warn", "error"],
                         "description": "error fails the run, warn only reports, off skips the check."
                       },
                       "args": {
@@ -511,11 +448,7 @@
               "types": {
                 "anyOf": [
                   {
-                    "enum": [
-                      "off",
-                      "warn",
-                      "error"
-                    ],
+                    "enum": ["off", "warn", "error"],
                     "description": "error fails the run, warn only reports, off skips the check."
                   },
                   {
@@ -523,11 +456,7 @@
                     "additionalProperties": false,
                     "properties": {
                       "level": {
-                        "enum": [
-                          "off",
-                          "warn",
-                          "error"
-                        ],
+                        "enum": ["off", "warn", "error"],
                         "description": "error fails the run, warn only reports, off skips the check."
                       },
                       "args": {
@@ -576,11 +505,7 @@
               "test": {
                 "anyOf": [
                   {
-                    "enum": [
-                      "off",
-                      "warn",
-                      "error"
-                    ],
+                    "enum": ["off", "warn", "error"],
                     "description": "error fails the run, warn only reports, off skips the check."
                   },
                   {
@@ -588,11 +513,7 @@
                     "additionalProperties": false,
                     "properties": {
                       "level": {
-                        "enum": [
-                          "off",
-                          "warn",
-                          "error"
-                        ],
+                        "enum": ["off", "warn", "error"],
                         "description": "error fails the run, warn only reports, off skips the check."
                       },
                       "args": {
@@ -641,11 +562,7 @@
               "verify": {
                 "anyOf": [
                   {
-                    "enum": [
-                      "off",
-                      "warn",
-                      "error"
-                    ],
+                    "enum": ["off", "warn", "error"],
                     "description": "error fails the run, warn only reports, off skips the check."
                   },
                   {
@@ -653,11 +570,7 @@
                     "additionalProperties": false,
                     "properties": {
                       "level": {
-                        "enum": [
-                          "off",
-                          "warn",
-                          "error"
-                        ],
+                        "enum": ["off", "warn", "error"],
                         "description": "error fails the run, warn only reports, off skips the check."
                       },
                       "args": {

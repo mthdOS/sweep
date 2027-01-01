@@ -1,8 +1,7 @@
 import { beforeAll, expect, test } from "bun:test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseReport } from "../src/adapters/blood/check.ts";
-import { classify } from "../src/adapters/blood/verify.ts";
+import { classify, parseReport } from "../src/adapters/blood.ts";
 import { exec } from "../src/exec.ts";
 import { tail } from "../src/finding.ts";
 import { hasTool, runCheck, runChecks, sandbox } from "./sandbox.ts";

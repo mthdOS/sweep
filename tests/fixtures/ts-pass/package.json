@@ -1,1 +1,0 @@
-{ "name": "ts-pass", "private": true, "type": "module", "scripts": { "test": "node --version" } }

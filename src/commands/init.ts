@@ -1,11 +1,10 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { CONFIG_FILE, ConfigError } from "../config/load.ts";
+import { CONFIG_FILE, ConfigError, VERSION } from "../config/load.ts";
 import type { SweepConfig } from "../config/schema.ts";
-import { detect } from "../detect.ts";
-import { VERSION } from "../version.ts";
+import { detect } from "../config/detect.ts";
 
-const SCHEMA_URL = "https://raw.githubusercontent.com/mthdOS/sweep/main/schema/sweep.schema.json";
+const SCHEMA_URL = "https://raw.githubusercontent.com/mthdOS/sweep/main/src/config/schema.json";
 
 /** Keeps each list on one line, which is how formatters leave the file. */
 const render = (config: SweepConfig) =>

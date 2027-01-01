@@ -1,5 +1,5 @@
 import { expect, setDefaultTimeout, test } from "bun:test";
-import { readFileSync, rmSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fixTask, plan } from "../src/runner.ts";
 import { loadProject } from "../src/config/load.ts";
@@ -10,8 +10,17 @@ setDefaultTimeout(30_000);
 
 const format = { paths: ["src"] };
 
+const BAD = "debugger;\nexport const   name: string = 3;\n";
+
+/** The fixture with a file that every check but the tests complains about. */
+const withBadFile = () => {
+  const dir = sandbox("ts");
+  writeFileSync(join(dir, "src/bad.ts"), BAD);
+  return dir;
+};
+
 test("passes a package without problems", async () => {
-  const results = await runChecks(sandbox("ts-pass"), { extends: ["ts"], checks: { format } }, [
+  const results = await runChecks(sandbox("ts"), { extends: ["ts"], checks: { format } }, [
     "format",
     "lint",
     "types",
@@ -28,13 +37,10 @@ test("passes a package without problems", async () => {
 });
 
 test("reports each problem with its place", async () => {
+  const dir = withBadFile();
+  writeFileSync(join(dir, "package.json"), '{ "scripts": { "test": "echo it broke && exit 1" } }');
   const config = { extends: ["ts" as const], checks: { format, lint: { args: ["--deny-warnings"] } } };
-  const [formatting, lint, types, tests] = await runChecks(sandbox("ts-fail"), config, [
-    "format",
-    "lint",
-    "types",
-    "test",
-  ]);
+  const [formatting, lint, types, tests] = await runChecks(dir, config, ["format", "lint", "types", "test"]);
   expect(formatting).toMatchObject({
     status: "failed",
     findings: [{ file: "src/bad.ts", message: "is not formatted" }],
@@ -48,7 +54,7 @@ test("reports each problem with its place", async () => {
 });
 
 test("a tool that isn't installed is broken, not passed", async () => {
-  const dir = sandbox("ts-pass");
+  const dir = sandbox("ts");
   rmSync(join(dir, "../node_modules"));
   const result = await runCheck(dir, { extends: ["ts"] }, "lint");
   expect(result.status).toBe("broken");
@@ -56,7 +62,7 @@ test("a tool that isn't installed is broken, not passed", async () => {
 });
 
 test("fix formats the code", async () => {
-  const dir = sandbox("ts-fail");
+  const dir = withBadFile();
   for (const task of plan(loadProject(dir), ["format"])) await fixTask(task);
   expect(readFileSync(join(dir, "src/bad.ts"), "utf8")).toContain("export const name: string = 3;");
 });

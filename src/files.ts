@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, relative } from "node:path";
 
 const IGNORED = ["node_modules", "target", "dist", ".git", ".blood"];
 
@@ -25,4 +25,18 @@ export const listFiles = (dir: string): string[] => {
 export const matchFiles = (dir: string, patterns: readonly string[]): string[] => {
   const globs = patterns.map((pattern) => new Bun.Glob(pattern));
   return listFiles(dir).filter((file) => globs.some((glob) => glob.match(file)));
+};
+
+/** What `find` returns for the closest folder at or above `from` where it returns something. */
+export const findUp = <T>(from: string, find: (dir: string) => T | undefined): T | undefined => {
+  for (let dir = from; ; dir = dirname(dir)) {
+    const found = find(dir);
+    if (found !== undefined || dir === dirname(dir)) return found;
+  }
+};
+
+/** Whether `path` is `parent` or something in it. */
+export const isInside = (path: string, parent: string): boolean => {
+  const fromParent = relative(parent, path);
+  return fromParent !== ".." && !fromParent.startsWith("../");
 };

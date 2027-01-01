@@ -1,3 +1,5 @@
+import type { ExecResult } from "./exec.ts";
+
 export const CHECKS = ["format", "lint", "types", "test", "verify"] as const;
 export type CheckName = (typeof CHECKS)[number];
 
@@ -44,10 +46,34 @@ export const broken = (note: string): Outcome => ({ status: "broken", findings: 
 export const skipped = (note: string): Outcome => ({ status: "skipped", findings: [], note });
 
 /** The end of a command's output, which is where most tools say what went wrong. */
-export const tail = (output: { stdout: string; stderr: string }, lines = 20): string =>
+export const tail = (output: ExecResult, lines = 20): string =>
   `${output.stdout}\n${output.stderr}`
     .split("\n")
     .map((line) => line.trimEnd())
     .filter((line) => line !== "")
     .slice(-lines)
     .join("\n");
+
+/**
+ * The outcome of a tool that exits with 0 when the code is fine. It is broken when its output can't be read,
+ * or when it failed without naming a problem.
+ */
+export const judge = (result: ExecResult, parse: (stdout: string) => Finding[]): Outcome => {
+  let findings: Finding[];
+  try {
+    findings = parse(result.stdout);
+  } catch {
+    return broken(tail(result));
+  }
+  if (result.code === 0) return passed(undefined, findings);
+  return findings.length > 0 ? failed(findings) : broken(tail(result));
+};
+
+export const unformatted = (files: readonly string[]): Finding[] =>
+  files.map((file) => ({ file, message: "is not formatted", severity: "error" }));
+
+/** A verification that had nothing to verify, which fails. */
+export const unverified = (message: string): Outcome => ({
+  ...failed([{ message, severity: "error" }]),
+  verdict: "nothing",
+});

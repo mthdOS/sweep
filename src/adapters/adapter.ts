@@ -1,10 +1,11 @@
 import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import type { CheckSettings } from "../config/load.ts";
 import type { ExecResult } from "../exec.ts";
+import { findUp } from "../files.ts";
 import type { CheckName, Outcome } from "../finding.ts";
 
-export interface Tool {
+interface Tool {
   name: string;
   /** The program to run for the package in `dir`, if it is installed. */
   find: (dir: string) => string | undefined;
@@ -39,13 +40,11 @@ export const localBin = (name: string, versionArgs: readonly string[] = ["--vers
   name,
   versionArgs,
   install: `add ${npmName} to devDependencies`,
-  find: (from) => {
-    for (let dir = from; ; dir = dirname(dir)) {
+  find: (from) =>
+    findUp(from, (dir) => {
       const path = join(dir, "node_modules/.bin", name);
-      if (existsSync(path)) return path;
-      if (dir === dirname(dir)) return undefined;
-    }
-  },
+      return existsSync(path) ? path : undefined;
+    }),
 });
 
 export const pathBin = (name: string, install: string, versionArgs: readonly string[] = ["--version"]): Tool => ({
