@@ -43,7 +43,7 @@ describe("validate", () => {
     };
     expect(validate(config)).toEqual([
       "config.extra is not a known setting",
-      "config.packages.a.extends[0] must be one of: ts, rs, blood, tla",
+      "config.packages.a.extends[0] must be one of: ts, rs, py, go, blood, tla",
       "config.packages.a.checks.lint must be one of: off, warn, error",
       "config.packages.a.checks.test.timeout must match ^[1-9][0-9]*(s|m)$",
       "config.packages.a.checks.tests is not a known setting",
@@ -135,12 +135,18 @@ describe("detect", () => {
       "rust-two/Cargo.toml": "[package]",
       "rules/package.blood": "Package {}",
       "web/Cargo.toml": "[package]",
+      "python/pyproject.toml": "[project]\n[tool.uv.workspace]\nmembers = ['member']",
+      "python/member/pyproject.toml": "[project]",
+      "go/go.mod": "module a",
+      "go/testdata/go.mod": "module b",
     };
     for (const [file, text] of Object.entries(files)) {
       mkdirSync(join(root, file, ".."), { recursive: true });
       writeFileSync(join(root, file), text);
     }
     expect(detect(root)).toEqual({
+      go: { extends: ["go"] },
+      python: { extends: ["py"] },
       rules: { extends: ["blood"] },
       rust: { extends: ["rs"] },
       "rust-two": { extends: ["rs"] },

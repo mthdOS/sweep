@@ -15,14 +15,17 @@ export const detect = (root: string): Record<string, PackageConfig> => {
   const having = (name: string) => files.filter((file) => file === name || file.endsWith(`/${name}`)).map(dirname);
   const typescript = new Set(having("tsconfig.json"));
   const bloodWorkspaces = having("workspace.blood");
+  const textOf = (dir: string, name: string) => readFileSync(join(root, dir, name), "utf8");
   const found: [AdapterName, string[]][] = [
     ["ts", having("package.json").filter((dir) => typescript.has(dir))],
+    ["rs", withoutMembers(having("Cargo.toml"), (dir) => /^\[workspace\b/m.test(textOf(dir, "Cargo.toml")))],
     [
-      "rs",
-      withoutMembers(having("Cargo.toml"), (dir) =>
-        /^\[workspace\b/m.test(readFileSync(join(root, dir, "Cargo.toml"), "utf8")),
+      "py",
+      withoutMembers(having("pyproject.toml"), (dir) =>
+        /^\[tool\.uv\.workspace\]/m.test(textOf(dir, "pyproject.toml")),
       ),
     ],
+    ["go", having("go.mod").filter((dir) => !dir.split("/").includes("testdata"))],
     [
       "blood",
       withoutMembers([...new Set([...bloodWorkspaces, ...having("package.blood")])], (dir) =>

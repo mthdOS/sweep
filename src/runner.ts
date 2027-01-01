@@ -2,6 +2,8 @@ import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import type { Adapter, Check, CheckContext } from "./adapters/adapter.ts";
 import { blood } from "./adapters/blood.ts";
+import { go } from "./adapters/go.ts";
+import { py } from "./adapters/py.ts";
 import { rs } from "./adapters/rs.ts";
 import { tla } from "./adapters/tla.ts";
 import { ts } from "./adapters/ts.ts";
@@ -10,7 +12,7 @@ import type { AdapterName } from "./config/schema.ts";
 import { exec } from "./exec.ts";
 import { broken, CHECKS, type CheckName, failed, type Outcome, passed, skipped, tail } from "./finding.ts";
 
-const adapters: Record<AdapterName, Adapter> = { ts, rs, blood, tla };
+const adapters: Record<AdapterName, Adapter> = { ts, rs, py, go, blood, tla };
 
 const TIMEOUT_MS = 10 * 60_000;
 

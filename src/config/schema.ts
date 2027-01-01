@@ -1,6 +1,6 @@
 import { CHECKS, type CheckName } from "../finding.ts";
 
-const ADAPTERS = ["ts", "rs", "blood", "tla"] as const;
+const ADAPTERS = ["ts", "rs", "py", "go", "blood", "tla"] as const;
 export type AdapterName = (typeof ADAPTERS)[number];
 
 export type Level = "off" | "warn" | "error";
@@ -60,7 +60,9 @@ const check: Schema = {
       properties: {
         level,
         args: texts("Extra arguments for the tool."),
-        paths: texts("What to format or lint, relative to the package. Defaults to the whole package. Only for ts."),
+        paths: texts(
+          "What to format or lint, relative to the package. Defaults to the whole package. Only for ts and py.",
+        ),
         include: texts("Globs that find the models to verify, relative to the package."),
         timeout: {
           type: "string",

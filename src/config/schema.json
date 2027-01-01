@@ -53,7 +53,7 @@
                     "type": "string",
                     "minLength": 1
                   },
-                  "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                  "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts and py."
                 },
                 "include": {
                   "type": "array",
@@ -110,7 +110,7 @@
                     "type": "string",
                     "minLength": 1
                   },
-                  "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                  "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts and py."
                 },
                 "include": {
                   "type": "array",
@@ -167,7 +167,7 @@
                     "type": "string",
                     "minLength": 1
                   },
-                  "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                  "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts and py."
                 },
                 "include": {
                   "type": "array",
@@ -224,7 +224,7 @@
                     "type": "string",
                     "minLength": 1
                   },
-                  "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                  "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts and py."
                 },
                 "include": {
                   "type": "array",
@@ -281,7 +281,7 @@
                     "type": "string",
                     "minLength": 1
                   },
-                  "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                  "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts and py."
                 },
                 "include": {
                   "type": "array",
@@ -323,7 +323,7 @@
           "extends": {
             "type": "array",
             "items": {
-              "enum": ["ts", "rs", "blood", "tla"]
+              "enum": ["ts", "rs", "py", "go", "blood", "tla"]
             },
             "description": "The languages in this folder, which decide the checks it gets."
           },
@@ -359,7 +359,7 @@
                           "type": "string",
                           "minLength": 1
                         },
-                        "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                        "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts and py."
                       },
                       "include": {
                         "type": "array",
@@ -416,7 +416,7 @@
                           "type": "string",
                           "minLength": 1
                         },
-                        "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                        "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts and py."
                       },
                       "include": {
                         "type": "array",
@@ -473,7 +473,7 @@
                           "type": "string",
                           "minLength": 1
                         },
-                        "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                        "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts and py."
                       },
                       "include": {
                         "type": "array",
@@ -530,7 +530,7 @@
                           "type": "string",
                           "minLength": 1
                         },
-                        "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                        "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts and py."
                       },
                       "include": {
                         "type": "array",
@@ -587,7 +587,7 @@
                           "type": "string",
                           "minLength": 1
                         },
-                        "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                        "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts and py."
                       },
                       "include": {
                         "type": "array",

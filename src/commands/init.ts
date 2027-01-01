@@ -15,7 +15,7 @@ export const init = (cwd: string): number => {
   if (existsSync(path)) throw new ConfigError(`${path} already exists`);
   const packages = detect(cwd);
   const found = Object.entries(packages);
-  if (found.length === 0) throw new ConfigError(`found no TypeScript, Rust or Blood package in ${cwd}`);
+  if (found.length === 0) throw new ConfigError(`found no TypeScript, Rust, Python, Go or Blood package in ${cwd}`);
   const config: SweepConfig = { $schema: SCHEMA_URL, version: VERSION, packages };
   writeFileSync(path, render(config));
   const lines = found.map(([dir, { extends: languages = [] }]) => `  ${dir}  ${languages.join(", ")}`);
