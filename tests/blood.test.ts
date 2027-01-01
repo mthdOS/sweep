@@ -1,11 +1,20 @@
-import { expect, test } from "bun:test";
+import { beforeAll, expect, test } from "bun:test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseReport } from "../src/adapters/blood/check.ts";
 import { classify } from "../src/adapters/blood/verify.ts";
+import { exec } from "../src/exec.ts";
+import { tail } from "../src/finding.ts";
 import { hasTool, runCheck, runChecks, sandbox } from "./sandbox.ts";
 
 const withBlood = test.skipIf(!hasTool("blood"));
+
+/** Blood keeps downloaded packages in one cache, so fetching for one copy of the fixture serves them all. */
+beforeAll(async () => {
+  if (!hasTool("blood")) return;
+  const result = await exec("blood", ["pkg", "fetch"], { cwd: sandbox("blood"), timeoutMs: 60_000 });
+  if (result.code !== 0) throw new Error(`blood pkg fetch failed: ${tail(result)}`);
+}, 60_000);
 
 const edit = (path: string, from: string, to: string) =>
   writeFileSync(path, readFileSync(path, "utf8").replace(from, to));

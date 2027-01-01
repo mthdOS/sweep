@@ -72,7 +72,7 @@ Sweep doesn't install tools. TypeScript tools come from the repo's `node_modules
 
 - **`packages`** lists each folder to check, and `extends` names its languages.
 - **`checks`** sets each check to `error`, `warn` or `off`, or to an object with the settings below. A package's settings win over the shared ones.
-- **`setup`** runs before the checks, for repos that generate code.
+- **`setup`** runs before the checks, for repos that generate code. Sweep doesn't install dependencies, so run `bun install` or `blood pkg fetch` first, or list them here.
 - **`version`** makes any other version of sweep refuse to run.
 
 | Setting | What it does |
