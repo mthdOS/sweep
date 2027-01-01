@@ -1,6 +1,6 @@
 {
   "name": "@mthd/sweep",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Finds the mess in your code. One command to format, lint, type check, test and verify any language.",
   "keywords": [
     "cli",
@@ -12,6 +12,7 @@
     "tla-plus",
     "typecheck"
   ],
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mthdOS/sweep.git"
