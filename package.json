@@ -1,22 +1,50 @@
 {
   "name": "@mthd/sweep",
   "version": "0.1.0",
-  "private": true,
-  "description": "One command for formatting, linting, types, tests and formal verification in any repo.",
-  "repository": "github:mthdOS/sweep",
+  "description": "Finds the mess in your code. One command to format, lint, type check, test and verify any language.",
+  "keywords": [
+    "cli",
+    "formal-verification",
+    "format",
+    "lint",
+    "monorepo",
+    "test",
+    "tla-plus",
+    "typecheck"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mthdOS/sweep.git"
+  },
+  "bin": {
+    "sweep": "dist/sweep.js"
+  },
+  "files": [
+    "dist/sweep.js"
+  ],
   "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "sweep": "bun src/cli.ts",
     "build": "bun build --compile --minify src/cli.ts --outfile dist/sweep",
+    "bundle": "bun build --target=node src/cli.ts --outfile dist/sweep.js --banner '#!/usr/bin/env node' && chmod +x dist/sweep.js",
+    "prepack": "bun run bundle",
     "schema": "bun -e \"import { renderSchema } from './src/config/schema.ts'; await Bun.write('src/config/schema.json', renderSchema())\"",
     "test": "bun test tests",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/bun": "1.5.0",
+    "@types/picomatch": "4.0.3",
     "oxfmt": "0.85.0",
     "oxlint": "1.100.0",
+    "picomatch": "4.0.7",
     "tla-ts": "0.0.37",
     "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { findUp } from "../files.ts";
+import { findUp, which } from "../files.ts";
 import { broken, type Finding, failed, judge, passed, skipped, tail, unformatted } from "../finding.ts";
 import { type Adapter, type Check, localBin } from "./adapter.ts";
 import { verifyModels } from "./tla.ts";
@@ -96,7 +96,7 @@ const test: Check = {
     name: "test script",
     versionArgs: ["--version"],
     install: "install the package manager that this repo's lockfile belongs to",
-    find: (dir) => Bun.which(packageManager(dir)) ?? undefined,
+    find: (dir) => which(packageManager(dir)),
   },
   run: async ({ dir, run, settings }) => {
     if (!hasTestScript(dir)) return skipped("package.json has no test script");

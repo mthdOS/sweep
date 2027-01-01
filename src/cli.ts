@@ -1,4 +1,3 @@
-#!/usr/bin/env bun
 import { parseArgs } from "node:util";
 import { check, fix, type RunOptions } from "./commands/check.ts";
 import { doctor } from "./commands/doctor.ts";

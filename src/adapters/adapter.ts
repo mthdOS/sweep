@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { CheckSettings } from "../config/load.ts";
 import type { ExecResult } from "../exec.ts";
-import { findUp } from "../files.ts";
+import { findUp, which } from "../files.ts";
 import type { CheckName, Outcome } from "../finding.ts";
 
 interface Tool {
@@ -51,5 +51,5 @@ export const pathBin = (name: string, install: string, versionArgs: readonly str
   name,
   versionArgs,
   install,
-  find: () => Bun.which(name) ?? undefined,
+  find: () => which(name),
 });
