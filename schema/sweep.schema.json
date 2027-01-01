@@ -1,0 +1,713 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "sweep config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "packages"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The exact sweep version this repo uses. Another version refuses to run."
+    },
+    "setup": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Shell commands to run at the root before the checks, such as a code generator."
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "anyOf": [
+            {
+              "enum": [
+                "off",
+                "warn",
+                "error"
+              ],
+              "description": "error fails the run, warn only reports, off skips the check."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "level": {
+                  "enum": [
+                    "off",
+                    "warn",
+                    "error"
+                  ],
+                  "description": "error fails the run, warn only reports, off skips the check."
+                },
+                "args": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Extra arguments for the tool."
+                },
+                "paths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                },
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Globs that find the models to verify, relative to the package."
+                },
+                "timeout": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*(s|m)$",
+                  "description": "How long the tool may run, such as 60s or 10m. For verify, the limit is per model."
+                },
+                "run": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A shell command to run in place of the built-in tool. Exit status 0 passes."
+                },
+                "fix": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The shell command that `sweep fix` runs when `run` is set."
+                }
+              }
+            }
+          ]
+        },
+        "lint": {
+          "anyOf": [
+            {
+              "enum": [
+                "off",
+                "warn",
+                "error"
+              ],
+              "description": "error fails the run, warn only reports, off skips the check."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "level": {
+                  "enum": [
+                    "off",
+                    "warn",
+                    "error"
+                  ],
+                  "description": "error fails the run, warn only reports, off skips the check."
+                },
+                "args": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Extra arguments for the tool."
+                },
+                "paths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                },
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Globs that find the models to verify, relative to the package."
+                },
+                "timeout": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*(s|m)$",
+                  "description": "How long the tool may run, such as 60s or 10m. For verify, the limit is per model."
+                },
+                "run": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A shell command to run in place of the built-in tool. Exit status 0 passes."
+                },
+                "fix": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The shell command that `sweep fix` runs when `run` is set."
+                }
+              }
+            }
+          ]
+        },
+        "types": {
+          "anyOf": [
+            {
+              "enum": [
+                "off",
+                "warn",
+                "error"
+              ],
+              "description": "error fails the run, warn only reports, off skips the check."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "level": {
+                  "enum": [
+                    "off",
+                    "warn",
+                    "error"
+                  ],
+                  "description": "error fails the run, warn only reports, off skips the check."
+                },
+                "args": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Extra arguments for the tool."
+                },
+                "paths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                },
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Globs that find the models to verify, relative to the package."
+                },
+                "timeout": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*(s|m)$",
+                  "description": "How long the tool may run, such as 60s or 10m. For verify, the limit is per model."
+                },
+                "run": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A shell command to run in place of the built-in tool. Exit status 0 passes."
+                },
+                "fix": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The shell command that `sweep fix` runs when `run` is set."
+                }
+              }
+            }
+          ]
+        },
+        "test": {
+          "anyOf": [
+            {
+              "enum": [
+                "off",
+                "warn",
+                "error"
+              ],
+              "description": "error fails the run, warn only reports, off skips the check."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "level": {
+                  "enum": [
+                    "off",
+                    "warn",
+                    "error"
+                  ],
+                  "description": "error fails the run, warn only reports, off skips the check."
+                },
+                "args": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Extra arguments for the tool."
+                },
+                "paths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                },
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Globs that find the models to verify, relative to the package."
+                },
+                "timeout": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*(s|m)$",
+                  "description": "How long the tool may run, such as 60s or 10m. For verify, the limit is per model."
+                },
+                "run": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A shell command to run in place of the built-in tool. Exit status 0 passes."
+                },
+                "fix": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The shell command that `sweep fix` runs when `run` is set."
+                }
+              }
+            }
+          ]
+        },
+        "verify": {
+          "anyOf": [
+            {
+              "enum": [
+                "off",
+                "warn",
+                "error"
+              ],
+              "description": "error fails the run, warn only reports, off skips the check."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "level": {
+                  "enum": [
+                    "off",
+                    "warn",
+                    "error"
+                  ],
+                  "description": "error fails the run, warn only reports, off skips the check."
+                },
+                "args": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Extra arguments for the tool."
+                },
+                "paths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                },
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Globs that find the models to verify, relative to the package."
+                },
+                "timeout": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*(s|m)$",
+                  "description": "How long the tool may run, such as 60s or 10m. For verify, the limit is per model."
+                },
+                "run": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A shell command to run in place of the built-in tool. Exit status 0 passes."
+                },
+                "fix": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The shell command that `sweep fix` runs when `run` is set."
+                }
+              }
+            }
+          ]
+        }
+      },
+      "description": "Settings for every package."
+    },
+    "packages": {
+      "type": "object",
+      "description": "Each folder to check, relative to this file.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "extends": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "ts",
+                "rs",
+                "blood",
+                "tla"
+              ]
+            },
+            "description": "The languages in this folder, which decide the checks it gets."
+          },
+          "checks": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "off",
+                      "warn",
+                      "error"
+                    ],
+                    "description": "error fails the run, warn only reports, off skips the check."
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "level": {
+                        "enum": [
+                          "off",
+                          "warn",
+                          "error"
+                        ],
+                        "description": "error fails the run, warn only reports, off skips the check."
+                      },
+                      "args": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "description": "Extra arguments for the tool."
+                      },
+                      "paths": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                      },
+                      "include": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "description": "Globs that find the models to verify, relative to the package."
+                      },
+                      "timeout": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*(s|m)$",
+                        "description": "How long the tool may run, such as 60s or 10m. For verify, the limit is per model."
+                      },
+                      "run": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "A shell command to run in place of the built-in tool. Exit status 0 passes."
+                      },
+                      "fix": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The shell command that `sweep fix` runs when `run` is set."
+                      }
+                    }
+                  }
+                ]
+              },
+              "lint": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "off",
+                      "warn",
+                      "error"
+                    ],
+                    "description": "error fails the run, warn only reports, off skips the check."
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "level": {
+                        "enum": [
+                          "off",
+                          "warn",
+                          "error"
+                        ],
+                        "description": "error fails the run, warn only reports, off skips the check."
+                      },
+                      "args": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "description": "Extra arguments for the tool."
+                      },
+                      "paths": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                      },
+                      "include": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "description": "Globs that find the models to verify, relative to the package."
+                      },
+                      "timeout": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*(s|m)$",
+                        "description": "How long the tool may run, such as 60s or 10m. For verify, the limit is per model."
+                      },
+                      "run": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "A shell command to run in place of the built-in tool. Exit status 0 passes."
+                      },
+                      "fix": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The shell command that `sweep fix` runs when `run` is set."
+                      }
+                    }
+                  }
+                ]
+              },
+              "types": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "off",
+                      "warn",
+                      "error"
+                    ],
+                    "description": "error fails the run, warn only reports, off skips the check."
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "level": {
+                        "enum": [
+                          "off",
+                          "warn",
+                          "error"
+                        ],
+                        "description": "error fails the run, warn only reports, off skips the check."
+                      },
+                      "args": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "description": "Extra arguments for the tool."
+                      },
+                      "paths": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                      },
+                      "include": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "description": "Globs that find the models to verify, relative to the package."
+                      },
+                      "timeout": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*(s|m)$",
+                        "description": "How long the tool may run, such as 60s or 10m. For verify, the limit is per model."
+                      },
+                      "run": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "A shell command to run in place of the built-in tool. Exit status 0 passes."
+                      },
+                      "fix": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The shell command that `sweep fix` runs when `run` is set."
+                      }
+                    }
+                  }
+                ]
+              },
+              "test": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "off",
+                      "warn",
+                      "error"
+                    ],
+                    "description": "error fails the run, warn only reports, off skips the check."
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "level": {
+                        "enum": [
+                          "off",
+                          "warn",
+                          "error"
+                        ],
+                        "description": "error fails the run, warn only reports, off skips the check."
+                      },
+                      "args": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "description": "Extra arguments for the tool."
+                      },
+                      "paths": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                      },
+                      "include": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "description": "Globs that find the models to verify, relative to the package."
+                      },
+                      "timeout": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*(s|m)$",
+                        "description": "How long the tool may run, such as 60s or 10m. For verify, the limit is per model."
+                      },
+                      "run": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "A shell command to run in place of the built-in tool. Exit status 0 passes."
+                      },
+                      "fix": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The shell command that `sweep fix` runs when `run` is set."
+                      }
+                    }
+                  }
+                ]
+              },
+              "verify": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "off",
+                      "warn",
+                      "error"
+                    ],
+                    "description": "error fails the run, warn only reports, off skips the check."
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "level": {
+                        "enum": [
+                          "off",
+                          "warn",
+                          "error"
+                        ],
+                        "description": "error fails the run, warn only reports, off skips the check."
+                      },
+                      "args": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "description": "Extra arguments for the tool."
+                      },
+                      "paths": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "description": "What to format or lint, relative to the package. Defaults to the whole package. Only for ts."
+                      },
+                      "include": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "description": "Globs that find the models to verify, relative to the package."
+                      },
+                      "timeout": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*(s|m)$",
+                        "description": "How long the tool may run, such as 60s or 10m. For verify, the limit is per model."
+                      },
+                      "run": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "A shell command to run in place of the built-in tool. Exit status 0 passes."
+                      },
+                      "fix": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The shell command that `sweep fix` runs when `run` is set."
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "description": "Settings for this package, which win over the ones for every package."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{ "name": "ts-fail", "private": true, "type": "module", "scripts": { "test": "echo it broke && exit 1" } }

@@ -1,8 +1,116 @@
 # sweep
 
-Agent skills for design, motion, review, engineering and decision-making, plus [ratchet](https://github.com/itsthecsguy/ratchet) checks that sweep your code for what they forbid. Works with Claude Code, Codex and any agent that loads `SKILL.md` folders.
+One command that formats, lints, type checks, tests and formally verifies a repo, whatever languages it holds. It runs the tools that each language already has, and reports their results in one format with one exit status.
 
-## Install
+The repo also holds [agent skills](#agent-skills) for design, review, engineering and decision-making. They install separately.
+
+> [!NOTE]
+> The command is new, and has no release to download yet. Build it from source as shown below.
+
+## Use it
+
+```bash
+git clone https://github.com/mthdOS/sweep && cd sweep
+bun install && bun run build   # writes dist/sweep, one file that needs no runtime
+```
+
+Then, in your repo:
+
+```bash
+sweep init     # write sweep.config.json from what the repo contains
+sweep doctor   # show the tool behind each check, and what is missing
+sweep check    # run everything
+sweep fix      # fix lint and formatting problems
+```
+
+`sweep check packages/web --only lint,types` checks one package, and `--reporter github` or `--reporter json` is for CI.
+
+| Exit status | Meaning |
+| --- | --- |
+| 0 | Every check passed |
+| 1 | A check found a problem |
+| 2 | Sweep or one of its tools couldn't run, so nothing is known about the code |
+
+## What it runs
+
+| | `ts` | `rs` | `blood` | `tla` |
+| --- | --- | --- | --- | --- |
+| `format` | oxfmt | `cargo fmt` | none yet | |
+| `lint` | oxlint | `cargo clippy -D warnings` | `blood lint` | |
+| `types` | `tsc --noEmit` | covered by clippy | `blood check` | |
+| `test` | the `test` script | `cargo test` | `blood test` | |
+| `verify` | [TLA-ts](https://tla-ts.com) | use `run` | Blood's `verify` library | TLA-ts, for `.tla` specs |
+
+Sweep doesn't install tools. TypeScript tools come from the repo's `node_modules`, and `cargo` and `blood` from your `PATH`, so each repo keeps its own versions. Each tool also reads its own config file as usual.
+
+## Configure it
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/mthdOS/sweep/main/schema/sweep.schema.json",
+  "version": "0.1.0",
+  "setup": ["bun run codegen"],
+  "checks": { "lint": "warn" },
+  "packages": {
+    "packages/web": {
+      "extends": ["ts"],
+      "checks": {
+        "format": { "paths": ["src", "package.json"] },
+        "verify": { "include": ["src/**/*.tla.ts"], "timeout": "2m" }
+      }
+    },
+    "packages/api": {
+      "extends": ["rs", "tla"],
+      "checks": { "test": { "args": ["--all-features"] } }
+    },
+    "packages/cli": {
+      "checks": { "lint": { "run": "golangci-lint run" }, "test": { "run": "go test ./..." } }
+    }
+  }
+}
+```
+
+- **`packages`** lists each folder to check, and `extends` names its languages.
+- **`checks`** sets each check to `error`, `warn` or `off`, or to an object with the settings below. A package's settings win over the shared ones.
+- **`setup`** runs before the checks, for repos that generate code.
+- **`version`** makes any other version of sweep refuse to run.
+
+| Setting | What it does |
+| --- | --- |
+| `level` | `error` fails the run (the default), `warn` only reports |
+| `args` | Extra arguments for the tool |
+| `paths` | What oxfmt and oxlint look at, instead of the whole package |
+| `include` | Globs that find the models for `verify` |
+| `timeout` | Such as `60s` or `10m`. The default is 10 minutes, and 1 minute for each TLA+ or TypeScript model |
+| `run` | A command to use instead of the built-in tool, which also covers languages that sweep doesn't know |
+| `fix` | What `sweep fix` runs when `run` is set |
+
+## Verification
+
+A model checker that exits with 0 may have checked nothing, so sweep reports what a pass shows:
+
+| Verdict | Meaning | Passes |
+| --- | --- | --- |
+| `proved` | Every state of the model was checked | Yes |
+| `bounded` | No violation was found, but some inputs or states were left out | Yes |
+| `violated` | There is a counterexample, and the report shows its steps | No |
+| nothing verified | There was no model, state or invariant to check, or the model ran out of time | No |
+
+- **TypeScript:** name a model `*.tla.ts`. A pass is always `bounded`, because TLA-ts tries only a few values for each parameter.
+- **TLA+:** sweep checks each `.tla` file that has a `.cfg` with the same name. `proved` holds for the constants in that `.cfg`, and for the design, not for the code.
+- **Blood:** sweep runs the tests in files that use the `verify` library. Blood doesn't report which verdict a passing test reached, so sweep reads the source, and says `proved` only when every driver in those files has to cover all states.
+
+Without a `verify` setting, sweep verifies the packages that have models. With one, a package without models fails.
+
+## Develop
+
+`bun run sweep check` checks this repo with itself. Each language is a folder in `src/adapters`, and the shape of one is in [`adapter.ts`](src/adapters/adapter.ts). After changing `src/config/schema.ts`, run `bun run schema`.
+
+# Agent skills
+
+Skills for design, motion, review, engineering and decision-making, plus [ratchet](https://github.com/itsthecsguy/ratchet) checks that sweep your code for what they forbid. Works with Claude Code, Codex and any agent that loads `SKILL.md` folders. `sweep check` doesn't run these rules yet.
+
+## Install the skills
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/mthdOS/sweep/main/install.sh | sh
@@ -21,7 +129,7 @@ Installs all skills into `~/.claude/skills` (existing ones are skipped). Options
 
 Then invoke by name (`/better-colors`) or let the agent pick it from the description.
 
-## Checks
+## Skill checks
 
 16 skills end with an `## Automated checks` section: 61 [ratchet](https://github.com/itsthecsguy/ratchet) rules that flag what the skill forbids, e.g. `transition: all`, `ease-in`, `text-align: justify`, hex colors where OKLCH is required, positive `tabindex`. Skills work the same without them; judgment guidance stays prose.
 
