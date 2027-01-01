@@ -58,8 +58,15 @@ jobs:
       - run: npm pack
       - name: Test the package as a repo would install it
         run: |
-          npm install --prefix "$RUNNER_TEMP/repo" ./mthd-sweep-*.tgz
-          SWEEP_BIN="$RUNNER_TEMP/repo/node_modules/.bin/sweep" bun test tests/cli.test.ts
+          package="$(realpath mthd-sweep-*.tgz)"
+          mkdir "$RUNNER_TEMP/npm" "$RUNNER_TEMP/bun"
+          npm install --prefix "$RUNNER_TEMP/npm" typescript@5.9.3 "$package"
+          (cd "$RUNNER_TEMP/bun" && echo '{}' > package.json && bun add "$package")
+          for repo in npm bun; do
+            SWEEP_BIN="$RUNNER_TEMP/$repo/node_modules/.bin/sweep" bun test tests/cli.test.ts
+          done
+          # TLA-ts has a TypeScript of its own, which would take the place of the repo's `tsc` if it weren't bundled.
+          "$RUNNER_TEMP/npm/node_modules/.bin/tsc" --version | grep -F 5.9.3
       - uses: actions/upload-artifact@v4
         with:
           name: npm

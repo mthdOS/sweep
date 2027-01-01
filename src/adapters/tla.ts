@@ -1,10 +1,10 @@
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { CheckSettings } from "../config/load.ts";
 import type { ExecResult } from "../exec.ts";
-import { matchFiles } from "../files.ts";
+import { findUp, matchFiles } from "../files.ts";
 import { type Finding, failed, passed, tail, unverified, type Verdict, weakest } from "../finding.ts";
 import { type Adapter, type Check, type CheckContext, localBin } from "./adapter.ts";
 
@@ -83,8 +83,13 @@ process.stdout.write(config);
 
 const readConfig = async ({ dir, tool, runOther }: CheckContext, file: string) => {
   if (file.endsWith(".tla")) return readFileSync(join(dir, toConfig(file)), "utf8");
-  const library = pathToFileURL(join(dirname(realpathSync(tool)), "index.js")).href;
-  const script = ["--input-type=module", "--eval", PRINT_CONFIG, library, resolve(dir, file)];
+  // pnpm puts a script in .bin and not a link, so the tool's own path doesn't lead to its package.
+  const library = findUp(dirname(tool), (parent) => {
+    const path = join(parent, "node_modules/tla-ts/dist/index.js");
+    return existsSync(path) ? path : undefined;
+  });
+  if (library === undefined) return undefined;
+  const script = ["--input-type=module", "--eval", PRINT_CONFIG, pathToFileURL(library).href, resolve(dir, file)];
   const result = await runOther("node", script);
   return result.code === 0 ? result.stdout : undefined;
 };

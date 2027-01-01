@@ -63,6 +63,28 @@ test("prints JSON, and GitHub annotations with one line each", () => {
   expect(stdout).toContain("::error title=lint in .::the command failed%0A100%25 bad%0Atwice\n");
 });
 
+const MODEL = `let isOn = false;
+export const toggle = () => { isOn = !isOn; };
+export const isBoolean = () => isOn === true || isOn === false;
+`;
+
+test("brings the TypeScript tools from npm, and the binary says which are missing", () => {
+  const dir = tempDir();
+  writeFileSync(join(dir, "sweep.config.json"), JSON.stringify({ packages: { ".": { extends: ["ts"] } } }));
+  writeFileSync(join(dir, "package.json"), '{ "name": "bare" }\n');
+  writeFileSync(join(dir, "tsconfig.json"), '{ "compilerOptions": { "strict": true } }\n');
+  writeFileSync(join(dir, "index.ts"), "export const one: number = 1;\n");
+  writeFileSync(join(dir, "one.tla.ts"), MODEL);
+  const { exitCode, stdout } = sweep(dir, "check", "--only", "lint,types,verify");
+  if (process.env.SWEEP_BIN?.endsWith("/dist/sweep")) {
+    expect(exitCode).toBe(2);
+    expect(stdout).toContain("oxlint is not installed");
+  } else {
+    expect(stdout).toContain("3 passed, 0 failed");
+    expect(stdout).toContain("1 model");
+  }
+}, 60_000);
+
 test("fix runs the repo's own fix command", () => {
   const dir = repo({ lint: { run: "test -f fixed", fix: "touch fixed" } });
   expect(sweep(dir, "fix").exitCode).toBe(0);

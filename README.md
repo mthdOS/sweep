@@ -12,7 +12,7 @@ Finds the mess in your code. One command, any language.
 curl -fsSL https://raw.githubusercontent.com/mthdOS/sweep/main/install.sh | sh -s -- --bin
 ```
 
-Or with npm: `npm install -D @mthd/sweep`, then put `npx` before each command.
+Or with npm: `npm install -D @mthd/sweep`, then put `npx` before each command. It brings the TypeScript and TLA+ tools with it.
 
 ## Use
 

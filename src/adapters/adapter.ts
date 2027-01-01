@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { CheckSettings } from "../config/load.ts";
 import type { ExecResult } from "../exec.ts";
@@ -35,7 +35,22 @@ export interface Check {
 /** One language. Supporting another means adding one of these. */
 export type Adapter = Partial<Record<CheckName, Check>>;
 
-/** A program from the closest node_modules, so that the repo decides its version. */
+/** A program that npm installed with sweep. Not every package manager links it in .bin, so its package says where it is. */
+const findOwn = (name: string, npmName: string) =>
+  findUp(import.meta.dirname, (dir) => {
+    const home = join(dir, "node_modules", npmName);
+    if (!existsSync(join(home, "package.json"))) return undefined;
+    const { bin } = JSON.parse(readFileSync(join(home, "package.json"), "utf8")) as {
+      bin: string | Record<string, string>;
+    };
+    const path = typeof bin === "string" ? bin : bin[name];
+    return path === undefined ? undefined : join(home, path);
+  });
+
+/**
+ * A program from the closest node_modules, so that the repo decides its version, or else the one that npm
+ * installed with sweep. The compiled binary comes without any.
+ */
 export const localBin = (name: string, versionArgs: readonly string[] = ["--version"], npmName = name): Tool => ({
   name,
   versionArgs,
@@ -44,7 +59,7 @@ export const localBin = (name: string, versionArgs: readonly string[] = ["--vers
     findUp(from, (dir) => {
       const path = join(dir, "node_modules/.bin", name);
       return existsSync(path) ? path : undefined;
-    }),
+    }) ?? findOwn(name, npmName),
 });
 
 export const pathBin = (name: string, install: string, versionArgs: readonly string[] = ["--version"]): Tool => ({

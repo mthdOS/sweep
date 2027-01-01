@@ -21,7 +21,7 @@ Everything past the [README](README.md).
 
 ## Install
 
-`install.sh --bin` puts one file, which needs no runtime, in `~/.local/bin`. It has builds for Linux (glibc) and macOS, on x64 and arm64. `--version 0.1.0` installs that version, and `--dir` changes the folder. The npm package needs Node 22 or later.
+`install.sh --bin` puts one file, which needs no runtime, in `~/.local/bin`. It has builds for Linux (glibc) and macOS, on x64 and arm64. `--version 0.1.0` installs that version, and `--dir` changes the folder. The npm package needs Node 22.12 or later, and brings oxfmt, oxlint, TypeScript and TLA-ts, which take about 140 MB.
 
 ## What it runs
 
@@ -35,7 +35,7 @@ Everything past the [README](README.md).
 
 Any package can add `tla` to check its `.tla` specs with TLA-ts.
 
-Sweep doesn't install tools. TypeScript tools come from the repo's `node_modules`, Python tools from its `.venv` or else your `PATH`, and the rest from your `PATH`. Each tool also reads its own config file as usual.
+TypeScript and TLA+ tools come from the repo's `node_modules`, or else from the npm package of sweep. The binary brings no tools. Python tools come from the repo's `.venv` or else your `PATH`, and the rest from your `PATH`. Each tool also reads its own config file as usual.
 
 ## Configure it
 

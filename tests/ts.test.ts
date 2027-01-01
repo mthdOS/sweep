@@ -1,5 +1,5 @@
 import { expect, setDefaultTimeout, test } from "bun:test";
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fixTask, plan } from "../src/runner.ts";
 import { loadProject } from "../src/config/load.ts";
@@ -53,12 +53,14 @@ test("reports each problem with its place", async () => {
   expect(tests?.findings[0]?.detail).toContain("it broke");
 });
 
-test("a tool that isn't installed is broken, not passed", async () => {
+test("the repo's own tool wins over the one that came with sweep", async () => {
   const dir = sandbox("ts");
   rmSync(join(dir, "../node_modules"));
+  expect((await runCheck(dir, { extends: ["ts"] }, "lint")).status).toBe("passed");
+  mkdirSync(join(dir, "node_modules/.bin"), { recursive: true });
+  writeFileSync(join(dir, "node_modules/.bin/oxlint"), "#!/bin/sh\necho the repo decides; exit 3\n", { mode: 0o755 });
   const result = await runCheck(dir, { extends: ["ts"] }, "lint");
-  expect(result.status).toBe("broken");
-  expect(result.note).toContain("oxlint is not installed");
+  expect(JSON.stringify(result)).toContain("the repo decides");
 });
 
 test("fix formats the code", async () => {
