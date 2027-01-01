@@ -5,14 +5,15 @@ One command that formats, lints, type checks, tests and formally verifies a repo
 The repo also holds [agent skills](#agent-skills) for design, review, engineering and decision-making. They install separately.
 
 > [!NOTE]
-> The command is new, and has no release to download yet. Build it from source as shown below.
+> The command is new, so expect its config to change between versions.
 
 ## Use it
 
 ```bash
-git clone https://github.com/mthdOS/sweep && cd sweep
-bun install && bun run build   # writes dist/sweep, one file that needs no runtime
+curl -fsSL https://raw.githubusercontent.com/mthdOS/sweep/main/install.sh | sh -s -- --bin
 ```
+
+This puts one file, which needs no runtime, in `~/.local/bin`. It has builds for Linux (glibc) and macOS, on x64 and arm64. `--version 0.1.0` installs that version, which is what CI should do, and `--dir` changes the folder.
 
 Then, in your repo:
 
@@ -104,9 +105,11 @@ Without a `verify` setting, sweep verifies the packages that have models. With o
 
 ## Develop
 
-`bun run sweep check` checks this repo with itself. Each language is a file in `src/adapters`, and the shape of one is in [`adapter.ts`](src/adapters/adapter.ts). After changing `src/config/schema.ts`, run `bun run schema`.
+`bun install && bun run build` writes `dist/sweep`, and `bun run sweep check` checks this repo with itself. Each language is a file in `src/adapters`, and the shape of one is in [`adapter.ts`](src/adapters/adapter.ts). After changing `src/config/schema.ts`, run `bun run schema`.
 
 Keep the tree thin. Code stays in the file that uses it until a second file needs it, related files share a folder rather than a name prefix, and a folder needs more than one file. Check this after each large change.
+
+To release, raise `version` in `package.json` and `sweep.config.json`, merge that, then run the Release workflow on `main`.
 
 # Agent skills
 
