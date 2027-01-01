@@ -54,3 +54,7 @@ It can also [prove your logic](REFERENCE.md#verification) with TLA+, and it tell
 
 - [Reference](REFERENCE.md): every setting, tool and exit status
 - [Agent skills](skills/README.md): design, review and engineering skills for coding agents
+
+## License
+
+[MIT](LICENSE). Copied [skills](skills/README.md#credits) keep their own.
