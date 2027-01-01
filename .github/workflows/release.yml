@@ -1,0 +1,121 @@
+name: Release
+
+# Run it by hand on main to publish the version in package.json. On a pull request it only builds and tests.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/release.yml, install.sh, package.json, bun.lock]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: bun test tests/cli.test.ts tests/install.test.ts
+        env:
+          SWEEP_BIN: ${{ github.workspace }}/dist/sweep
+      - name: Pack
+        id: pack
+        run: |
+          name="$(bun -p '`sweep-${process.platform}-${process.arch}`')"
+          tar -czf "$name.tar.gz" -C dist sweep
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pack.outputs.name }}
+          path: ${{ steps.pack.outputs.name }}.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      # The oldest version that package.json allows.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bun install --frozen-lockfile
+      - run: npm pack
+      - name: Test the package as a repo would install it
+        run: |
+          package="$(realpath mthd-sweep-*.tgz)"
+          mkdir "$RUNNER_TEMP/npm" "$RUNNER_TEMP/bun"
+          npm install --prefix "$RUNNER_TEMP/npm" typescript@5.9.3 "$package"
+          (cd "$RUNNER_TEMP/bun" && echo '{}' > package.json && bun add "$package")
+          for repo in npm bun; do
+            SWEEP_BIN="$RUNNER_TEMP/$repo/node_modules/.bin/sweep" bun test tests/cli.test.ts
+          done
+          # TLA-ts has a TypeScript of its own, which would take the place of the repo's `tsc` if it weren't bundled.
+          "$RUNNER_TEMP/npm/node_modules/.bin/tsc" --version | grep -F 5.9.3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm
+          path: mthd-sweep-*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: [build, package]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      # Fails when the version is already released.
+      - run: |
+          cd release
+          sha256sum * > "$RUNNER_TEMP/SHA256SUMS" && mv "$RUNNER_TEMP/SHA256SUMS" .
+          gh release create "v$(jq -r .version ../package.json)" --target "$GITHUB_SHA" --generate-notes -- *
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  # Stages the version on npm, where a maintainer makes it public with `npm stage approve` and 2FA. npm trusts this
+  # workflow and the npm-release environment, so there is no token.
+  npm:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install -g npm@11.19.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm
+      - run: |
+          if npm view @mthd/sweep name; then
+            npm stage publish ./mthd-sweep-*.tgz --access public --provenance
+          else
+            echo "::warning::@mthd/sweep is not on npm yet. Publish the .tgz of this release by hand, then add the trusted publisher."
+          fi

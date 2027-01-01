@@ -1,0 +1,29 @@
+namespace fixture.lock_tests
+
+@derive(Copy)
+struct Lock { limit: u64 }
+
+@derive(Copy, Eq, Hash, Show)
+enum Act { Take, Free }
+
+impl verify.Model<u64, Act> for Lock {
+    fn init(_m: Lock, mut out: Vec<u64>) { out.push(0) }
+    fn actions(m: Lock, s: u64, mut out: Vec<Act>) {
+        if s < m.limit { out.push(.Take) }
+        if s > 0 { out.push(.Free) }
+    }
+    fn step(m: Lock, s: u64, a: Act) -> Option<u64> {
+        match a {
+            .Take => if s < m.limit { .Some(s + 1) } else { .None }
+            .Free => if s > 0 { .Some(s - 1) } else { .None }
+        }
+    }
+    fn check(_m: Lock, s: u64, mut broken: Vec<verify.FailureId>) {
+        if s > 1 { broken.push(verify.FailureId.in_suite("lock", "state", .Custom("two_holders"))) }
+    }
+}
+
+test "one holder" {
+    let sp = verify.spec<Lock, u64, Act>(Lock { limit: 1 })
+    let _ = sp.explore(.{ name: "lock" })
+}
